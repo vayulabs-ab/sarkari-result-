@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import type { Locale } from "@/lib/site-config";
+import { siteConfig } from "@/lib/site-config";
+import { hreflangAlternates, localizedPath } from "@/lib/i18n/config";
+import { getBodiesByLevel, getTopExamCycles, getUpdatesFeed } from "@/lib/data/queries";
+import { AboutBlurbShort, AboutBlurbLong } from "@/components/AboutBlurb";
+import { SearchFilterForm } from "@/components/SearchFilterForm";
+import { UpdatesFeed3Column } from "@/components/UpdatesFeed3Column";
+import { PopularGrid } from "@/components/PopularGrid";
+import { BodyIconGrid } from "@/components/BodyIconGrid";
+import { AdSlot } from "@/components/AdSlot";
+
+export async function generateMetadata({ params }: { params: { locale: Locale } }): Promise<Metadata> {
+  const title = `${siteConfig.name} — ${params.locale === "hi" ? "सरकारी परीक्षा अपडेट" : "Government Exam Updates"}`;
+  const description =
+    params.locale === "hi"
+      ? "भारत भर की सरकारी परीक्षाओं की अधिसूचना, पाठ्यक्रम, कटऑफ, प्रवेश पत्र और परिणाम — एक ही जगह पर, हिंदी और अंग्रेज़ी में।"
+      : "Notifications, syllabus, cutoffs, admit cards, and results for government exams across India — fast, verified, and bilingual.";
+
+  return {
+    title,
+    description,
+    alternates: { languages: hreflangAlternates("/") },
+  };
+}
+
+export default async function HomePage({ params }: { params: { locale: Locale } }) {
+  const locale = params.locale;
+
+  const [updates, topCycles, centralBodies, stateBodies] = await Promise.all([
+    getUpdatesFeed(15),
+    getTopExamCycles(12),
+    getBodiesByLevel("central", 8),
+    getBodiesByLevel("state", 8),
+  ]);
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
+      <section className="space-y-4">
+        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          {locale === "hi" ? `${siteConfig.name} में आपका स्वागत है` : `Welcome to ${siteConfig.name}`}
+        </h1>
+        <AboutBlurbShort locale={locale} />
+        <SearchFilterForm locale={locale} />
+      </section>
+
+      <section>
+        <h2 className="mb-4 text-lg font-bold text-slate-900">
+          {locale === "hi" ? "लोकप्रिय परीक्षाएं" : "Popular Exams"}
+        </h2>
+        <PopularGrid cycles={topCycles} locale={locale} />
+      </section>
+
+      <AdSlot slot="in-content" minHeight={100} />
+
+      <section>
+        <h2 className="mb-4 text-lg font-bold text-slate-900">
+          {locale === "hi" ? "नवीनतम अपडेट" : "Latest Updates"}
+        </h2>
+        <UpdatesFeed3Column updates={updates} locale={locale} showInFeedAdAfter={8} adSlot="home-infeed" />
+      </section>
+
+      <section className="space-y-8">
+        <BodyIconGrid
+          title={locale === "hi" ? "केंद्रीय संस्थाएं" : "Central Bodies"}
+          bodies={centralBodies}
+          locale={locale}
+          viewAllHref={localizedPath(locale, "/bodies")}
+        />
+        <BodyIconGrid
+          title={locale === "hi" ? "राज्य संस्थाएं" : "State Bodies"}
+          bodies={stateBodies}
+          locale={locale}
+          viewAllHref={localizedPath(locale, "/bodies")}
+        />
+      </section>
+
+      <section className="border-t border-slate-200 pt-8">
+        <AboutBlurbLong locale={locale} />
+      </section>
+    </div>
+  );
+}
