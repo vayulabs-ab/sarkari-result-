@@ -1,19 +1,40 @@
-import type { CycleStatus, DatePrecision } from "@/lib/supabase/types";
+import type { CycleStatus, DatePrecision, UpdateKind } from "@/lib/supabase/types";
 import type { Locale } from "@/lib/site-config";
 
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
 }
 
+/** #RRGGBB (or #RGB) -> rgba() string, for tinting arbitrary DB-driven brand colors. */
+export function hexToRgba(hex: string, alpha: number): string {
+  let clean = hex.replace("#", "");
+  if (clean.length === 3) {
+    clean = clean
+      .split("")
+      .map((c) => c + c)
+      .join("");
+  }
+  const int = parseInt(clean, 16);
+  if (Number.isNaN(int) || clean.length !== 6) return `rgba(79, 70, 229, ${alpha})`; // primary fallback
+  const r = (int >> 16) & 255;
+  const g = (int >> 8) & 255;
+  const b = int & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// closing_soon is the one status that's genuinely an urgency state, so it's
+// the only one styled with `accent` — every other status is informational,
+// not urgent, and stays on the neutral semantic palette (accent is reserved
+// site-wide for countdowns/CTAs/urgency per the design system).
 const statusLabels: Record<CycleStatus, { en: string; hi: string; color: string }> = {
   application_open: { en: "Application Open", hi: "आवेदन खुला", color: "bg-green-100 text-green-800" },
-  closing_soon: { en: "Closing Soon", hi: "जल्द बंद हो रहा है", color: "bg-orange-100 text-orange-800" },
+  closing_soon: { en: "Closing Soon", hi: "जल्द बंद हो रहा है", color: "bg-accent/15 text-accent" },
   upcoming: { en: "Upcoming", hi: "आगामी", color: "bg-blue-100 text-blue-800" },
   admit_card: { en: "Admit Card Out", hi: "प्रवेश पत्र जारी", color: "bg-purple-100 text-purple-800" },
   result_awaited: { en: "Result Awaited", hi: "परिणाम प्रतीक्षित", color: "bg-yellow-100 text-yellow-800" },
   result_out: { en: "Result Out", hi: "परिणाम घोषित", color: "bg-teal-100 text-teal-800" },
-  completed: { en: "Completed", hi: "पूर्ण", color: "bg-gray-100 text-gray-700" },
-  exam_scheduled: { en: "Exam Scheduled", hi: "परीक्षा निर्धारित", color: "bg-indigo-100 text-indigo-800" },
+  completed: { en: "Completed", hi: "पूर्ण", color: "bg-stone-100 text-ink-muted" },
+  exam_scheduled: { en: "Exam Scheduled", hi: "परीक्षा निर्धारित", color: "bg-primary/10 text-primary-dark" },
 };
 
 export function statusLabel(status: CycleStatus, locale: Locale): string {
@@ -97,6 +118,59 @@ export function timeAgo(isoString: string | null | undefined, locale: Locale): s
 
   if (value <= 0) return locale === "hi" ? "अभी" : "just now";
   return locale === "hi" ? `${value} ${unitHi} पहले` : `${value} ${unitEn}${value === 1 ? "" : "s"} ago`;
+}
+
+/** Application window elapsed, 0-100, for the ClosingSoonStrip progress bar. */
+export function applicationProgress(
+  start: string | null | undefined,
+  end: string | null | undefined
+): number | null {
+  if (!start || !end) return null;
+  const startMs = new Date(`${start}T00:00:00`).getTime();
+  const endMs = new Date(`${end}T00:00:00`).getTime();
+  if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) return null;
+  const now = Date.now();
+  const pct = ((now - startMs) / (endMs - startMs)) * 100;
+  return Math.min(100, Math.max(0, Math.round(pct)));
+}
+
+/** True when application_end is within the next 7 days (and hasn't passed). */
+export function isClosingSoon(applicationEnd: string | null | undefined): boolean {
+  const days = daysUntil(applicationEnd);
+  return days !== null && days >= 0 && days <= 7;
+}
+
+/** True when a timestamp is less than 24h old — drives the "New" trust chip. */
+export function isRecent(isoString: string | null | undefined, hours = 24): boolean {
+  if (!isoString) return false;
+  const then = new Date(isoString).getTime();
+  if (Number.isNaN(then)) return false;
+  return Date.now() - then < hours * 60 * 60 * 1000;
+}
+
+const updateKindLabels: Record<UpdateKind, { en: string; hi: string }> = {
+  notification: { en: "New Notice", hi: "नई सूचना" },
+  date_change: { en: "Date Updated", hi: "तिथि अपडेट" },
+  city_intimation: { en: "Exam City Released", hi: "परीक्षा शहर जारी" },
+  admit_card: { en: "Admit Card Out", hi: "प्रवेश पत्र जारी" },
+  answer_key: { en: "Answer Key Released", hi: "उत्तर कुंजी जारी" },
+  result: { en: "Result Declared", hi: "परिणाम घोषित" },
+  info: { en: "Update", hi: "अपडेट" },
+};
+
+/**
+ * Resolves the short feed-card label for an update: `short_label` if the
+ * automation set one, otherwise a generic label generated from `kind`.
+ * The full `updates.text` is intentionally never used here — only after
+ * the student clicks through to the tab it links to.
+ */
+export function resolveShortLabel(
+  update: { kind: UpdateKind; short_label?: string | null },
+  locale: Locale
+): string {
+  if (update.short_label) return update.short_label;
+  const entry = updateKindLabels[update.kind];
+  return locale === "hi" ? entry.hi : entry.en;
 }
 
 export function ageRangeLabel(ageMin: number | null, ageMax: number | null, locale: Locale): string {

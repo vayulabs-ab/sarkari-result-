@@ -14,9 +14,25 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
+const defaultTitle = `${siteConfig.name} — Government Exam Updates`;
+const defaultDescription =
+  "Notifications, syllabus, cutoffs, admit cards, and results for government exams across India — fast, verified, and bilingual.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: `${siteConfig.name} — Government Exam Updates`,
+  title: defaultTitle,
+  description: defaultDescription,
+  openGraph: {
+    siteName: siteConfig.name,
+    type: "website",
+    title: defaultTitle,
+    description: defaultDescription,
+  },
+  twitter: {
+    card: "summary",
+    title: defaultTitle,
+    description: defaultDescription,
+  },
 };
 
 export default function LocaleLayout({

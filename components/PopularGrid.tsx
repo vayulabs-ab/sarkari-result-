@@ -7,7 +7,7 @@ export function PopularGrid({ cycles, locale }: { cycles: ExamCycleWithRelations
   const dict = getDictionary(locale);
 
   if (cycles.length === 0) {
-    return <p className="text-sm text-slate-500">{dict.common.noData}</p>;
+    return <p className="text-sm text-ink-muted">{dict.common.noData}</p>;
   }
 
   return (

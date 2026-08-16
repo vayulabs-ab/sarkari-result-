@@ -234,14 +234,18 @@ export interface UpdateRow {
   status: UpdateStatus;
   source_type: "official" | "telegram" | "website" | null;
   source_ref: string | null;
+  short_label: string | null;
   published_at: string;
   verified_at: string | null;
   created_at: string;
 }
 
+// Migration v2 narrowed contact_type to drop 'sms' — whatsapp/telegram only.
+export type ContactType = "whatsapp" | "telegram";
+
 export interface AppUserRow {
   id: string;
-  contact_type: "whatsapp" | "sms" | "telegram";
+  contact_type: ContactType;
   contact_value: string;
   display_name: string | null;
   verified: boolean;

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/site-config";
 import { siteConfig } from "@/lib/site-config";
-import { hreflangAlternates } from "@/lib/i18n/config";
+import { hreflangAlternates, localizedPath } from "@/lib/i18n/config";
 import { getDictionary, withFallback } from "@/lib/i18n/dictionary";
 import { getAllStateSlugs, getCyclesByState, getStateBySlug } from "@/lib/data/queries";
 import { ExamCard } from "@/components/ExamCard";
+import { Breadcrumbs, breadcrumbJsonLd } from "@/components/Breadcrumbs";
 
 export async function generateStaticParams() {
   const slugs = await getAllStateSlugs();
@@ -38,12 +39,23 @@ export default async function CategoryStatePage({
   if (!state) notFound();
 
   const cycles = await getCyclesByState(params.stateSlug);
+  const stateName = withFallback(locale, state.name, state.name_hi);
+  const breadcrumbItems = [{ label: dict.common.home, href: localizedPath(locale, "/") }, { label: stateName }];
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-bold text-slate-900">{withFallback(locale, state.name, state.name_hi)}</h1>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd(breadcrumbItems.filter((i): i is { label: string; href: string } => Boolean(i.href)))
+          ),
+        }}
+      />
+      <Breadcrumbs items={breadcrumbItems} />
+      <h1 className="text-2xl font-bold text-ink">{stateName}</h1>
       {cycles.length === 0 ? (
-        <p className="text-sm text-slate-500">{dict.common.noData}</p>
+        <p className="text-sm text-ink-muted">{dict.common.noData}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cycles.map((c) => (

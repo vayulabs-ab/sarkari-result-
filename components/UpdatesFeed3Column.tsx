@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/site-config";
 import { localizedPath } from "@/lib/i18n/config";
-import { getDictionary, withFallback } from "@/lib/i18n/dictionary";
-import { timeAgo } from "@/lib/utils";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { isRecent, resolveShortLabel, timeAgo } from "@/lib/utils";
 import { examTabPath } from "@/lib/tabs";
 import { AdSlot } from "@/components/AdSlot";
+import { ExamBadge } from "@/components/ExamBadge";
 import type { UpdateKind, UpdateWithRelations } from "@/lib/supabase/types";
 
 const buckets: { key: "notices" | "admitCardCity" | "answerKeyResult"; kinds: UpdateKind[] }[] = [
@@ -19,10 +20,10 @@ function VerificationBadge({ status, locale }: { status: UpdateWithRelations["st
   return (
     <span
       className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-        verified ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
+        verified ? "bg-accent-alt/15 text-accent-alt" : "bg-stone-100 text-ink-muted"
       }`}
     >
-      {verified ? dict.updates.verified : dict.updates.unverified}
+      {verified ? `✅ ${dict.updates.verified}` : `⏳ ${dict.updates.unverified}`}
     </span>
   );
 }
@@ -47,12 +48,12 @@ export function UpdatesFeed3Column({
       {buckets.map((bucket) => {
         const items = updates.filter((u) => bucket.kinds.includes(u.kind)).slice(0, perColumnLimit);
         return (
-          <div key={bucket.key} className="rounded-xl border border-slate-200 bg-white p-4">
-            <h3 className="mb-3 text-sm font-bold text-slate-900">{dict.updates[bucket.key]}</h3>
+          <div key={bucket.key} className="rounded-2xl bg-white p-5 shadow-sm">
+            <h3 className="mb-3 text-sm font-bold text-ink">{dict.updates[bucket.key]}</h3>
             {items.length === 0 ? (
-              <p className="text-sm text-slate-500">{dict.common.noData}</p>
+              <p className="text-sm text-ink-muted">{dict.common.noData}</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {items.map((update, index) => {
                   const cycle = update.exam_cycle;
                   const showAd =
@@ -61,19 +62,27 @@ export function UpdatesFeed3Column({
                     <li key={update.id}>
                       <Link
                         href={cycle ? localizedPath(locale, examTabPath(cycle.id, update.tab_link)) : "#"}
-                        className="group block"
+                        className="group flex items-start gap-2.5"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm text-slate-700 group-hover:text-brand-700">
-                            {withFallback(locale, update.text, update.text_hi)}
+                        <ExamBadge body={cycle?.body} size="sm" className="mt-0.5" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-medium text-ink group-hover:text-primary-dark">
+                              {resolveShortLabel(update, locale)}
+                              {isRecent(update.published_at) && (
+                                <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary-dark">
+                                  🆕 {locale === "hi" ? "नया" : "New"}
+                                </span>
+                              )}
+                            </p>
+                            <VerificationBadge status={update.status} locale={locale} />
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-ink-muted">
+                            {cycle?.title ?? ""} · {timeAgo(update.published_at, locale)}
                           </p>
-                          <VerificationBadge status={update.status} locale={locale} />
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-400">
-                          {cycle ? withFallback(locale, cycle.title, cycle.title_hi) : ""} · {timeAgo(update.published_at, locale)}
-                        </p>
                       </Link>
-                      {showAd && <AdSlot slot={adSlot!} className="mt-3" minHeight={90} />}
+                      {showAd && <AdSlot slot={adSlot!} className="mt-4" minHeight={90} />}
                     </li>
                   );
                 })}

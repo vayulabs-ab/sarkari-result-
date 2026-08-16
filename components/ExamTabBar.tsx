@@ -10,7 +10,7 @@ export function ExamTabBar({ cycleId, active, locale }: { cycleId: string; activ
   const dict = getDictionary(locale);
 
   return (
-    <div className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0">
+    <div className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto border-b border-stone-200 px-4 sm:mx-0 sm:px-0">
       {examTabs.map((tab) => (
         <Link
           key={tab.tabLink}
@@ -18,8 +18,8 @@ export function ExamTabBar({ cycleId, active, locale }: { cycleId: string; activ
           className={cn(
             "whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition",
             active === tab.tabLink
-              ? "border-brand-600 text-brand-700"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ? "border-primary text-primary-dark"
+              : "border-transparent text-ink-muted hover:text-ink"
           )}
         >
           {dict.tabs[tab.tabLink]}

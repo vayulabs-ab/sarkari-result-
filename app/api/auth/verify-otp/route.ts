@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signSession, sessionCookieOptions } from "@/lib/auth/session";
 import type { ContactType } from "@/lib/auth/otp";
 
-const VALID_CONTACT_TYPES: ContactType[] = ["whatsapp", "sms", "telegram"];
+const VALID_CONTACT_TYPES: ContactType[] = ["whatsapp", "telegram"];
 
 export async function POST(request: NextRequest) {
   let body: { contact_type?: string; contact_value?: string; code?: string };

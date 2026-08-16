@@ -49,7 +49,6 @@ export interface Dictionary {
     sendOtp: string;
     verifyOtp: string;
     whatsapp: string;
-    sms: string;
     telegram: string;
     close: string;
     officialWebsite: string;
@@ -108,7 +107,6 @@ export const dictionary: Record<Locale, Dictionary> = {
       sendOtp: "Send OTP",
       verifyOtp: "Verify OTP",
       whatsapp: "WhatsApp",
-      sms: "SMS",
       telegram: "Telegram",
       close: "Close",
       officialWebsite: "Official Website",
@@ -165,7 +163,6 @@ export const dictionary: Record<Locale, Dictionary> = {
       sendOtp: "OTP भेजें",
       verifyOtp: "OTP सत्यापित करें",
       whatsapp: "व्हाट्सएप",
-      sms: "एसएमएस",
       telegram: "टेलीग्राम",
       close: "बंद करें",
       officialWebsite: "आधिकारिक वेबसाइट",

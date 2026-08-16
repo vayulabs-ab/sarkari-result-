@@ -35,7 +35,7 @@ export default async function CalendarPage({
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-bold text-slate-900">{dict.nav.calendar}</h1>
+      <h1 className="text-2xl font-bold text-ink">{dict.nav.calendar}</h1>
       <MonthCalendar year={year} month={month} items={items} locale={locale} basePath="/calendar" />
     </div>
   );

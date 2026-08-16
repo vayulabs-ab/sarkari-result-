@@ -1,6 +1,7 @@
 import "server-only";
+import type { ContactType } from "@/lib/supabase/types";
 
-export type ContactType = "whatsapp" | "sms" | "telegram";
+export type { ContactType };
 
 export function generateOtpCode(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -13,6 +14,9 @@ export const OTP_TTL_MINUTES = 5;
  * behind its own function so the provider can be swapped later without
  * touching call sites (per section 9 of the build instructions).
  *
+ * WhatsApp and Telegram only — SMS was dropped in the redesign pass
+ * (merasafar_migration_v2.sql tightened the contact_type constraint).
+ *
  * Abhi's provider choices are TBD — these are thin fetch wrappers gated on
  * their respective env vars. In development (no key set), the code is
  * logged instead of sent so the OTP flow can be tested end-to-end.
@@ -23,8 +27,6 @@ export async function sendOtp(contactType: ContactType, contactValue: string, co
       return sendViaWhatsApp(contactValue, code);
     case "telegram":
       return sendViaTelegram(contactValue, code);
-    case "sms":
-      return sendViaSms(contactValue, code);
     default:
       throw new Error(`Unsupported contact type: ${contactType}`);
   }
@@ -66,22 +68,5 @@ async function sendViaTelegram(chatId: string, code: string): Promise<void> {
       chat_id: chatId,
       text: `Your MeraSafar verification code is ${code}. It expires in ${OTP_TTL_MINUTES} minutes.`,
     }),
-  });
-}
-
-async function sendViaSms(to: string, code: string): Promise<void> {
-  const apiKey = process.env.SMS_API_KEY;
-  if (!apiKey) {
-    console.info(`[otp:sms:dev] ${to} -> ${code}`);
-    return;
-  }
-  // Integrate with Abhi's SMS gateway of choice here.
-  await fetch("https://api.sms-gateway.example.com/send", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ to, message: `Your MeraSafar verification code is ${code}.` }),
   });
 }

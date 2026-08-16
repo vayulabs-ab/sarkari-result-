@@ -43,7 +43,7 @@ export default async function ExamAdmitCardPage({
       <ExamTabBar cycleId={cycle.id} active="admit_card" locale={locale} />
 
       {links.length === 0 ? (
-        <p className="text-sm text-slate-500">{dict.common.noData}</p>
+        <p className="text-sm text-ink-muted">{dict.common.noData}</p>
       ) : (
         <div className="flex flex-wrap gap-3">
           {links.map((link) => (
@@ -52,7 +52,7 @@ export default async function ExamAdmitCardPage({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+              className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark"
             >
               {withFallback(locale, link.label, link.label_hi)} {link.verified ? "✓" : ""} →
             </a>
@@ -61,17 +61,17 @@ export default async function ExamAdmitCardPage({
       )}
 
       <div>
-        <h2 className="mb-3 text-sm font-bold text-slate-900">
+        <h2 className="mb-3 text-sm font-bold text-ink">
           {locale === "hi" ? "प्रवेश पत्र और शहर की जानकारी अपडेट" : "Admit Card & City Info Updates"}
         </h2>
         {updates.length === 0 ? (
-          <p className="text-sm text-slate-500">{dict.common.noData}</p>
+          <p className="text-sm text-ink-muted">{dict.common.noData}</p>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white">
             {updates.map((u) => (
               <li key={u.id} className="p-3">
-                <p className="text-sm text-slate-700">{withFallback(locale, u.text, u.text_hi)}</p>
-                <p className="mt-0.5 text-xs text-slate-400">{timeAgo(u.published_at, locale)}</p>
+                <p className="text-sm text-ink">{withFallback(locale, u.text, u.text_hi)}</p>
+                <p className="mt-0.5 text-xs text-ink-muted">{timeAgo(u.published_at, locale)}</p>
               </li>
             ))}
           </ul>

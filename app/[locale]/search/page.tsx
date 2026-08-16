@@ -29,12 +29,13 @@ export default async function SearchPage({
   searchParams,
 }: {
   params: { locale: Locale };
-  searchParams: { qualification?: string; age?: string; conductedBy?: string; category?: string };
+  searchParams: { q?: string; qualification?: string; age?: string; conductedBy?: string; category?: string };
 }) {
   const locale = params.locale;
   const dict = getDictionary(locale);
 
   const filters = {
+    q: searchParams.q,
     qualification: searchParams.qualification as QualificationCode | undefined,
     age: searchParams.age ? Number(searchParams.age) : undefined,
     conductedBy: searchParams.conductedBy,
@@ -42,7 +43,7 @@ export default async function SearchPage({
   };
 
   const hasAnyFilter = Boolean(
-    filters.qualification || filters.age != null || filters.conductedBy || filters.category
+    filters.q?.trim() || filters.qualification || filters.age != null || filters.conductedBy || filters.category
   );
 
   const { active, upcoming } = hasAnyFilter
@@ -52,10 +53,11 @@ export default async function SearchPage({
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
       <div>
-        <h1 className="mb-4 text-2xl font-bold text-slate-900">{dict.nav.search}</h1>
+        <h1 className="mb-4 text-2xl font-bold text-ink">{dict.nav.search}</h1>
         <SearchFilterForm
           locale={locale}
           initial={{
+            q: searchParams.q,
             qualification: searchParams.qualification,
             age: searchParams.age,
             conductedBy: searchParams.conductedBy,
@@ -65,15 +67,15 @@ export default async function SearchPage({
       </div>
 
       {!hasAnyFilter ? (
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-ink-muted">
           {locale === "hi" ? "परिणाम देखने के लिए ऊपर फ़िल्टर चुनें।" : "Choose filters above to see matching exams."}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div>
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">{dict.common.active}</h2>
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink-muted">{dict.common.active}</h2>
             {active.length === 0 ? (
-              <p className="text-sm text-slate-500">{dict.common.noResults}</p>
+              <p className="text-sm text-ink-muted">{dict.common.noResults}</p>
             ) : (
               <div className="space-y-3">
                 {active.map((cycle) => (
@@ -83,9 +85,9 @@ export default async function SearchPage({
             )}
           </div>
           <div>
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">{dict.common.upcoming}</h2>
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink-muted">{dict.common.upcoming}</h2>
             {upcoming.length === 0 ? (
-              <p className="text-sm text-slate-500">{dict.common.noResults}</p>
+              <p className="text-sm text-ink-muted">{dict.common.noResults}</p>
             ) : (
               <div className="space-y-3">
                 {upcoming.map((cycle) => (

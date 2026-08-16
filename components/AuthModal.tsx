@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Locale } from "@/lib/site-config";
 import { getDictionary } from "@/lib/i18n/dictionary";
-import type { ContactType } from "@/lib/auth/otp";
+import type { ContactType } from "@/lib/supabase/types";
 
 interface AuthModalProps {
   open: boolean;
@@ -18,7 +18,6 @@ type Step = "pick" | "otp";
 
 const contactTypes: { value: ContactType; label: (d: ReturnType<typeof getDictionary>) => string }[] = [
   { value: "whatsapp", label: (d) => d.common.whatsapp },
-  { value: "sms", label: (d) => d.common.sms },
   { value: "telegram", label: (d) => d.common.telegram },
 ];
 
@@ -87,13 +86,13 @@ export function AuthModal({ open, onClose, locale, cycleId, onFollowed }: AuthMo
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-ink">
             {locale === "hi" ? "साइन इन करें" : "Sign in"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-full p-1 text-ink-muted hover:bg-stone-100 hover:text-ink-muted"
             aria-label={dict.common.close}
           >
             ✕
@@ -110,8 +109,8 @@ export function AuthModal({ open, onClose, locale, cycleId, onFollowed }: AuthMo
                   onClick={() => setContactType(ct.value)}
                   className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
                     contactType === ct.value
-                      ? "border-brand-600 bg-brand-50 text-brand-700"
-                      : "border-slate-200 text-slate-600 hover:border-slate-300"
+                      ? "border-primary bg-primary/10 text-primary-dark"
+                      : "border-stone-200 text-ink-muted hover:border-stone-300"
                   }`}
                 >
                   {ct.label(dict)}
@@ -124,13 +123,13 @@ export function AuthModal({ open, onClose, locale, cycleId, onFollowed }: AuthMo
               placeholder={contactType === "telegram" ? "Telegram chat ID" : "+91XXXXXXXXXX"}
               value={contactValue}
               onChange={(e) => setContactValue(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+              className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60"
             >
               {loading ? dict.common.loading : dict.common.sendOtp}
             </button>
@@ -139,7 +138,7 @@ export function AuthModal({ open, onClose, locale, cycleId, onFollowed }: AuthMo
 
         {step === "otp" && (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-ink-muted">
               {locale === "hi" ? `${contactValue} पर भेजा गया कोड दर्ज करें` : `Enter the code sent to ${contactValue}`}
             </p>
             <input
@@ -150,20 +149,20 @@ export function AuthModal({ open, onClose, locale, cycleId, onFollowed }: AuthMo
               placeholder="123456"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-center text-lg tracking-widest focus:border-brand-500 focus:outline-none"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-center text-lg tracking-widest focus:border-primary focus:outline-none"
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+              className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60"
             >
               {loading ? dict.common.loading : dict.common.verifyOtp}
             </button>
             <button
               type="button"
               onClick={() => setStep("pick")}
-              className="w-full text-center text-xs text-slate-500 hover:underline"
+              className="w-full text-center text-xs text-ink-muted hover:underline"
             >
               {locale === "hi" ? "वापस जाएं" : "Go back"}
             </button>

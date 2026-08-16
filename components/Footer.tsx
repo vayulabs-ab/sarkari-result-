@@ -15,16 +15,16 @@ export function Footer({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-50">
+    <footer className="border-t border-stone-200 bg-stone-50">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-muted">
             © {new Date().getFullYear()} {siteConfig.name} — {locale === "hi" ? "एक" : "a"} {siteConfig.parentCompany}{" "}
             {locale === "hi" ? "कंपनी" : "company"}. {siteConfig.supportEmail}
           </p>
           <nav className="flex flex-wrap gap-4">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="text-xs font-medium text-slate-500 hover:text-brand-700">
+              <Link key={link.href} href={link.href} className="text-xs font-medium text-ink-muted hover:text-primary-dark">
                 {link.label}
               </Link>
             ))}

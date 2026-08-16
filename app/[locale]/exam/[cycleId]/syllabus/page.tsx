@@ -39,7 +39,7 @@ export default async function ExamSyllabusPage({
       <ExamTabBar cycleId={cycle.id} active="syllabus" locale={locale} />
 
       {syllabus.length === 0 ? (
-        <p className="text-sm text-slate-500">{dict.common.noData}</p>
+        <p className="text-sm text-ink-muted">{dict.common.noData}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {syllabus.map((subject, i) => {
@@ -47,9 +47,9 @@ export default async function ExamSyllabusPage({
               locale === "hi" && subject.subject_hi ? subject.subject_hi : subject.subject;
             const topics = locale === "hi" && subject.topics_hi ? subject.topics_hi : subject.topics;
             return (
-              <div key={i} className="rounded-xl border border-slate-200 bg-white p-4">
-                <h2 className="mb-2 text-sm font-bold text-slate-900">{subjectName}</h2>
-                <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+              <div key={i} className="rounded-xl border border-stone-200 bg-white p-4">
+                <h2 className="mb-2 text-sm font-bold text-ink">{subjectName}</h2>
+                <ul className="list-disc space-y-1 pl-5 text-sm text-ink-muted">
                   {topics.map((topic, j) => (
                     <li key={j}>{topic}</li>
                   ))}

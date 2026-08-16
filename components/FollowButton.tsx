@@ -49,8 +49,8 @@ export function FollowButton({ cycleId, locale, className }: { cycleId: string; 
         className={cn(
           "inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-60",
           following
-            ? "border border-brand-600 bg-brand-50 text-brand-700"
-            : "bg-brand-600 text-white hover:bg-brand-700",
+            ? "border border-primary bg-primary/10 text-primary-dark"
+            : "bg-primary text-white hover:bg-primary-dark",
           className
         )}
       >

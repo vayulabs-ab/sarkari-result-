@@ -56,7 +56,7 @@ export function MonthCalendar({
               key={`${y}-${m}`}
               href={`${localizedPath(locale, basePath)}?y=${y}&m=${m}`}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${
-                active ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                active ? "bg-primary text-white" : "bg-stone-100 text-ink-muted hover:bg-stone-200"
               }`}
             >
               {names[m - 1]} {y}
@@ -66,9 +66,9 @@ export function MonthCalendar({
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm text-slate-500">{dict.common.noData}</p>
+        <p className="text-sm text-ink-muted">{dict.common.noData}</p>
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white">
           {items.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
               <div>
@@ -78,13 +78,13 @@ export function MonthCalendar({
                       ? localizedPath(locale, examTabPath(item.exam_cycle.id, "overview"))
                       : "#"
                   }
-                  className="text-sm font-medium text-slate-800 hover:text-brand-700"
+                  className="text-sm font-medium text-ink hover:text-primary-dark"
                 >
                   {item.exam_cycle ? withFallback(locale, item.exam_cycle.title, item.exam_cycle.title_hi) : ""}
                 </Link>
-                <p className="text-xs text-slate-500">{withFallback(locale, item.label, item.label_hi)}</p>
+                <p className="text-xs text-ink-muted">{withFallback(locale, item.label, item.label_hi)}</p>
               </div>
-              <span className="whitespace-nowrap text-sm font-semibold text-slate-700">
+              <span className="whitespace-nowrap text-sm font-semibold text-ink">
                 {formatDate(item.date, locale, item.precision)}
               </span>
             </li>

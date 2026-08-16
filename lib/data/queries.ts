@@ -16,6 +16,7 @@ import type {
   StateRow,
   UpdateKind,
   UpdateWithRelations,
+  VacancyHistoryRow,
 } from "@/lib/supabase/types";
 
 const cycleWithRelationsSelect = "*, exam:exams(*), body:bodies(*)";
@@ -45,6 +46,32 @@ export async function getTopExamCycles(limit = 12): Promise<ExamCycleWithRelatio
 
   if (error || !data) return [];
   return data as unknown as ExamCycleWithRelations[];
+}
+
+/**
+ * Feeds the homepage ClosingSoonStrip: soonest-closing active cycles, or —
+ * when fewer than 3 are currently active — the soonest-upcoming ones
+ * instead, so the strip is never empty/sparse.
+ */
+export async function getClosingSoonCycles(limit = 6): Promise<CycleWithApplicationState[]> {
+  const { data: active } = await supabase
+    .from("cycle_application_state")
+    .select(cycleWithRelationsSelect + ", application_state")
+    .eq("application_state", "active")
+    .order("application_end", { ascending: true })
+    .limit(limit);
+
+  const activeRows = (active as unknown as CycleWithApplicationState[]) ?? [];
+  if (activeRows.length >= 3) return activeRows;
+
+  const { data: upcoming } = await supabase
+    .from("cycle_application_state")
+    .select(cycleWithRelationsSelect + ", application_state")
+    .eq("application_state", "upcoming")
+    .order("application_start", { ascending: true })
+    .limit(limit);
+
+  return [...activeRows, ...((upcoming as unknown as CycleWithApplicationState[]) ?? [])].slice(0, limit);
 }
 
 export async function getBodiesByLevel(level: "central" | "state", limit = 8): Promise<BodyRow[]> {
@@ -143,6 +170,7 @@ export async function getStagesForCycle(cycleId: string): Promise<StageRow[]> {
     .from("stages")
     .select("*")
     .eq("cycle_id", cycleId)
+    .order("date", { ascending: true, nullsFirst: false })
     .order("sort_order", { ascending: true });
   if (error || !data) return [];
   return data as StageRow[];
@@ -153,6 +181,7 @@ export async function getKeyDatesForCycle(cycleId: string): Promise<KeyDateRow[]
     .from("key_dates")
     .select("*")
     .eq("cycle_id", cycleId)
+    .order("date", { ascending: true, nullsFirst: false })
     .order("sort_order", { ascending: true });
   if (error || !data) return [];
   return data as KeyDateRow[];
@@ -187,12 +216,99 @@ export async function getCutoffsForCycle(cycleId: string): Promise<CutoffRow[]> 
   return data as CutoffRow[];
 }
 
+/**
+ * Cutoffs from the most recent other cycle of the same exam, for the
+ * "this year vs last year" overlay on the cutoff comparison chart.
+ */
+export async function getPreviousCycleCutoffs(
+  examSlug: string,
+  excludeCycleId: string
+): Promise<{ cycleTitle: string; cutoffs: CutoffRow[] } | null> {
+  const { data: siblingCycle } = await supabase
+    .from("exam_cycles")
+    .select("id, title, title_hi")
+    .eq("exam_slug", examSlug)
+    .neq("id", excludeCycleId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!siblingCycle) return null;
+
+  const { data: cutoffs, error } = await supabase
+    .from("cutoffs")
+    .select("*")
+    .eq("cycle_id", siblingCycle.id)
+    .order("sort_order", { ascending: true });
+
+  if (error || !cutoffs || cutoffs.length === 0) return null;
+  return { cycleTitle: siblingCycle.title as string, cutoffs: cutoffs as CutoffRow[] };
+}
+
+export async function getVacancyHistory(examSlug: string): Promise<VacancyHistoryRow[]> {
+  const { data, error } = await supabase
+    .from("vacancy_history")
+    .select("*")
+    .eq("exam_slug", examSlug)
+    .order("year", { ascending: true });
+  if (error || !data) return [];
+  return data as VacancyHistoryRow[];
+}
+
 export async function getLinksForCycle(cycleId: string, kinds?: CycleLinkKind[]): Promise<CycleLinkRow[]> {
   let query = supabase.from("cycle_links").select("*").eq("cycle_id", cycleId);
   if (kinds && kinds.length > 0) query = query.in("kind", kinds);
   const { data, error } = await query;
   if (error || !data) return [];
   return data as CycleLinkRow[];
+}
+
+/**
+ * "Similar Exams" module: same conducting body first (most relevant), then
+ * topped up with same-category exams, excluding the current cycle.
+ */
+export async function getSimilarCycles(
+  currentCycleId: string,
+  categorySlug: string | null | undefined,
+  bodySlug: string | null | undefined,
+  limit = 4
+): Promise<ExamCycleWithRelations[]> {
+  if (!categorySlug && !bodySlug) return [];
+
+  const results: ExamCycleWithRelations[] = [];
+  const seenIds = new Set([currentCycleId]);
+
+  if (bodySlug) {
+    const { data } = await supabase
+      .from("exam_cycles")
+      .select(cycleWithRelationsSelect)
+      .eq("body_slug", bodySlug)
+      .neq("id", currentCycleId)
+      .limit(limit);
+    for (const row of (data as unknown as ExamCycleWithRelations[]) ?? []) {
+      if (!seenIds.has(row.id)) {
+        results.push(row);
+        seenIds.add(row.id);
+      }
+    }
+  }
+
+  if (categorySlug && results.length < limit) {
+    const { data } = await supabase
+      .from("exam_cycles")
+      .select(`*, exam:exams!inner(*), body:bodies(*)`)
+      .eq("exam.category_slug", categorySlug)
+      .neq("id", currentCycleId)
+      .limit(limit);
+    for (const row of (data as unknown as ExamCycleWithRelations[]) ?? []) {
+      if (!seenIds.has(row.id)) {
+        results.push(row);
+        seenIds.add(row.id);
+      }
+    }
+  }
+
+  return results.slice(0, limit);
 }
 
 export async function getExamBySlug(examSlug: string): Promise<ExamRow | null> {
@@ -210,6 +326,7 @@ export interface SearchFilters {
   age?: number;
   conductedBy?: string; // body slug
   category?: string; // category slug
+  q?: string; // free-text title search — powers the sitelinks SearchAction
 }
 
 export async function searchExamCycles(
@@ -219,6 +336,9 @@ export async function searchExamCycles(
     .from("cycle_application_state")
     .select(`*, exam:exams!inner(*), body:bodies(*)`);
 
+  if (filters.q?.trim()) {
+    query = query.ilike("title", `%${filters.q.trim()}%`);
+  }
   if (filters.qualification) {
     query = query.eq("exam.qualification_code", filters.qualification);
   }

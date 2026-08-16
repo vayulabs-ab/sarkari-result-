@@ -1,29 +1,51 @@
 import type { Locale } from "@/lib/site-config";
 import { getDictionary, withFallback } from "@/lib/i18n/dictionary";
-import { formatDate, cn } from "@/lib/utils";
+import { daysUntil, formatDate, cn } from "@/lib/utils";
 import type { KeyDateRow } from "@/lib/supabase/types";
 
+function DaysAway({ date, locale }: { date: string; locale: Locale }) {
+  const days = daysUntil(date);
+  if (days === null) return null;
+  if (days < 0) {
+    return <span className="text-[11px] text-ink-muted">{locale === "hi" ? "बीत गया" : "Passed"}</span>;
+  }
+  if (days === 0) {
+    return <span className="text-[11px] font-semibold text-accent">{locale === "hi" ? "आज" : "Today"}</span>;
+  }
+  return (
+    <span className="text-[11px] text-ink-muted">
+      {locale === "hi" ? `${days} दिन में` : `in ${days}d`}
+    </span>
+  );
+}
+
+/** Card-grid rendering of a cycle's key dates — one small card per date. */
 export function KeyDatesTable({ keyDates, locale }: { keyDates: KeyDateRow[]; locale: Locale }) {
   const dict = getDictionary(locale);
 
   if (keyDates.length === 0) {
-    return <p className="text-sm text-slate-500">{dict.common.noData}</p>;
+    return <p className="text-sm text-ink-muted">{dict.common.noData}</p>;
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200">
-      <table className="w-full text-sm">
-        <tbody>
-          {keyDates.map((kd, i) => (
-            <tr key={kd.id} className={cn(i % 2 === 0 ? "bg-white" : "bg-slate-50", kd.is_deadline && "font-semibold")}>
-              <td className="px-4 py-2.5 text-slate-700">{withFallback(locale, kd.label, kd.label_hi)}</td>
-              <td className={cn("px-4 py-2.5 text-right", kd.is_deadline ? "text-brand-700" : "text-slate-600")}>
-                {formatDate(kd.date, locale, kd.precision)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {keyDates.map((kd) => (
+        <div
+          key={kd.id}
+          className={cn(
+            "flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm",
+            kd.is_deadline && "ring-1 ring-accent/30"
+          )}
+        >
+          <div className="min-w-0">
+            <p className={cn("truncate text-sm font-semibold", kd.is_deadline ? "text-accent" : "text-ink")}>
+              {withFallback(locale, kd.label, kd.label_hi)}
+            </p>
+            <p className="text-xs text-ink-muted">{formatDate(kd.date, locale, kd.precision)}</p>
+          </div>
+          <DaysAway date={kd.date} locale={locale} />
+        </div>
+      ))}
     </div>
   );
 }

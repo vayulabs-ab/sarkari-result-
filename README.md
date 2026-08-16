@@ -4,8 +4,16 @@ A Vayulabs company. Government exam information platform for India — Next.js 1
 (App Router, TypeScript, Tailwind), Supabase, deployed on Vercel.
 
 This project was built from [merasafar_build_instructions.md](merasafar_build_instructions.md)
-against the schema in [merasafar_supabase_schema.sql](merasafar_supabase_schema.sql). Keep
-both files — they're the spec, not scaffolding, and nothing here should contradict them.
+against the schema in [merasafar_supabase_schema.sql](merasafar_supabase_schema.sql), then
+redesigned per `merasafar_redesign_instructions.md` on top of
+`merasafar_migration_v2.sql`. Keep all of these — they're the spec, not
+scaffolding, and nothing here should contradict them.
+
+**Run the migration before deploying this version**: `merasafar_migration_v2.sql`
+(Supabase Dashboard → SQL Editor) adds `updates.short_label` and tightens
+`contact_type` to `('whatsapp','telegram')` on `app_users`/`otp_codes`. The
+code in this repo assumes that migration has been applied — the short-label
+feed cards and WhatsApp/Telegram-only sign-in depend on it.
 
 ## 1. Local setup
 
@@ -33,7 +41,7 @@ See `.env.local.example` for the full list. Required to see real content:
   Supabase Database Webhook config (section 5 below).
 - `SESSION_JWT_SECRET` — any random 32+ byte string, signs the follow/login
   session cookie.
-- `WHATSAPP_API_KEY` / `TELEGRAM_BOT_TOKEN` / `SMS_API_KEY` — OTP delivery.
+- `WHATSAPP_API_KEY` / `TELEGRAM_BOT_TOKEN` — OTP delivery (WhatsApp + Telegram only; SMS was dropped in the redesign pass).
   Leave unset in development: `lib/auth/otp.ts` logs the code to the server
   console instead of sending it, so the full sign-in flow is testable without
   live credentials.
@@ -123,12 +131,49 @@ components/               Shared components from section 7 of the build
 supabase/functions/       translate-on-write Edge Function (section 4 above)
 ```
 
-## 8. What's deliberately not built yet
+## 8. Redesign pass (v2) — what changed
+
+On top of the original build, per `merasafar_redesign_instructions.md`:
+
+- **Design system**: Plus Jakarta Sans (headings) + Inter (body) via
+  `next/font/google`, new color tokens (`primary`, `accent`, `accent-alt`,
+  `bg`, `ink`/`ink-muted`) in `tailwind.config.ts` — every component was
+  migrated onto these, no more one-off colors per component.
+- **`ExamBadge`** (`components/ExamBadge.tsx`) — logo/initials avatar used
+  everywhere an exam or body is referenced (feeds, cards, search, dashboard
+  header).
+- **Homepage**: `ClosingSoonStrip` countdown carousel, and the updates feed
+  now shows short labels (`updates.short_label`, falling back to a
+  kind-based generic label) instead of full update text — see
+  `lib/utils.ts#resolveShortLabel`.
+- **Exam dashboard** (`app/[locale]/exam/[cycleId]/page.tsx`): quick-stat
+  tiles, an accent-colored countdown/CTA block, a responsive timeline
+  stepper, a key-dates card grid, a vacancy trend chart and cutoff
+  comparison chart (both `recharts`, both need data in `vacancy_history` /
+  `cutoffs` to render), an FAQ accordion, and a "Similar Exams" module.
+  `stages`/`key_dates` now query `order by date asc nulls last, sort_order
+  asc`.
+- **SEO**: `FAQPage` + `Event` + `BreadcrumbList` JSON-LD added alongside
+  the existing `JobPosting`; `Organization`/`WebSite` (with a working
+  `SearchAction` — `/search` now accepts a free-text `q` param) added
+  site-wide in the true root layout (`app/layout.tsx`). About-blurb copy
+  was rewritten for natural sarkari-result/exam-update phrasing.
+- **Notification channels**: SMS dropped everywhere (API validation,
+  `AuthModal`, `sendOtp()`, env docs, legal copy) — WhatsApp/Telegram only,
+  matching the tightened `contact_type` constraint from
+  `merasafar_migration_v2.sql`.
+
+**Not something code can fix**: body/category/state `description` copy is
+still whatever's in the database — the redesign instructions are explicit
+that if a body's `description` is empty, that's a content-writing task for
+Abhi, not something to invent facts for here.
+
+## 9. What's deliberately not built yet
 
 Per the build instructions, these need real credentials/decisions from Abhi
 before they can go further than the abstractions already in place:
 
-- **OTP providers** (`lib/auth/otp.ts`) — WhatsApp/Telegram/SMS send
+- **OTP providers** (`lib/auth/otp.ts`) — WhatsApp/Telegram send
   functions are wired to their real APIs but gated behind env vars; without
   keys they log to the console so the flow is still testable end-to-end.
 - **Translation provider** (`supabase/functions/translate-on-write`) —

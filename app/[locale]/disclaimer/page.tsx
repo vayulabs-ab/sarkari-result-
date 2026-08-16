@@ -15,8 +15,8 @@ export default function DisclaimerPage({ params }: { params: { locale: Locale } 
 
   if (locale === "hi") {
     return (
-      <div className="prose prose-sm mx-auto max-w-3xl space-y-4 px-4 py-8 text-slate-700">
-        <h1 className="text-2xl font-bold text-slate-900">अस्वीकरण</h1>
+      <div className="prose prose-sm mx-auto max-w-3xl space-y-4 px-4 py-8 text-ink">
+        <h1 className="text-2xl font-bold text-ink">अस्वीकरण</h1>
         <p>
           {siteConfig.name} ({siteConfig.parentCompany}) किसी भी सरकारी विभाग, बोर्ड या संगठन से संबद्ध नहीं है। यह
           साइट केवल सूचना के उद्देश्य से सार्वजनिक रूप से उपलब्ध आधिकारिक स्रोतों से जानकारी एकत्र और प्रस्तुत करती
@@ -32,8 +32,8 @@ export default function DisclaimerPage({ params }: { params: { locale: Locale } 
   }
 
   return (
-    <div className="prose prose-sm mx-auto max-w-3xl space-y-4 px-4 py-8 text-slate-700">
-      <h1 className="text-2xl font-bold text-slate-900">Disclaimer</h1>
+    <div className="prose prose-sm mx-auto max-w-3xl space-y-4 px-4 py-8 text-ink">
+      <h1 className="text-2xl font-bold text-ink">Disclaimer</h1>
       <p>
         {siteConfig.name} ({siteConfig.parentCompany}) is not affiliated with any government department, board, or
         organization. This site aggregates and presents information from publicly available official sources for

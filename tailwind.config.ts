@@ -9,20 +9,55 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        brand: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          200: "#bfdbfe",
-          300: "#93c5fd",
-          400: "#60a5fa",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          800: "#1e40af",
-          900: "#1e3a8a",
+        // MeraSafar design system (redesign pass) — use these everywhere,
+        // don't hand-pick colors per component.
+        primary: {
+          DEFAULT: "#4F46E5",
+          dark: "#3730A3",
         },
+        accent: {
+          // Reserved ONLY for countdowns, "apply now" CTAs, and urgency
+          // states. Do not use for anything else.
+          DEFAULT: "#F59E0B",
+        },
+        "accent-alt": {
+          // Reserved ONLY for "verified" / success states.
+          DEFAULT: "#84CC16",
+        },
+        bg: "#FAFAF9",
+        ink: {
+          DEFAULT: "#1C1917",
+          muted: "#78716C",
+        },
+      },
+      fontFamily: {
+        heading: ["var(--font-heading)", "ui-sans-serif", "system-ui", "sans-serif"],
+        body: [
+          "var(--font-body)",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "Noto Sans",
+          "Noto Sans Devanagari",
+          "Arial",
+          "sans-serif",
+        ],
+      },
+      keyframes: {
+        "pulse-dot": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.4" },
+        },
+        "fill-bar": {
+          from: { width: "0%" },
+          to: { width: "var(--fill-to, 100%)" },
+        },
+      },
+      animation: {
+        "pulse-dot": "pulse-dot 1.8s ease-in-out infinite",
+        "fill-bar": "fill-bar 700ms ease-out forwards",
       },
     },
   },

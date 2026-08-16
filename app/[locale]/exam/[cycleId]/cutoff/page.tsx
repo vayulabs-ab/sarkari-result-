@@ -41,17 +41,17 @@ export default async function ExamCutoffPage({
       <ExamTabBar cycleId={cycle.id} active="cutoff" locale={locale} />
 
       {cutoffs.length === 0 ? (
-        <p className="text-sm text-slate-500">{dict.common.noData}</p>
+        <p className="text-sm text-ink-muted">{dict.common.noData}</p>
       ) : (
         <div className="space-y-6">
           {phases.map((phase) => {
             const rows = cutoffs.filter((c) => (c.phase ?? "default") === phase);
             return (
               <div key={phase}>
-                {phase !== "default" && <h2 className="mb-2 text-sm font-bold text-slate-900">{phase}</h2>}
-                <div className="overflow-hidden rounded-xl border border-slate-200">
+                {phase !== "default" && <h2 className="mb-2 text-sm font-bold text-ink">{phase}</h2>}
+                <div className="overflow-hidden rounded-xl border border-stone-200">
                   <table className="w-full text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                    <thead className="bg-stone-50 text-xs uppercase text-ink-muted">
                       <tr>
                         <th className="px-4 py-2 text-left">{locale === "hi" ? "श्रेणी" : "Category"}</th>
                         <th className="px-4 py-2 text-right">{locale === "hi" ? "अंक" : "Marks"}</th>
@@ -59,9 +59,9 @@ export default async function ExamCutoffPage({
                     </thead>
                     <tbody>
                       {rows.map((row) => (
-                        <tr key={row.id} className="odd:bg-white even:bg-slate-50">
-                          <td className="px-4 py-2.5 font-medium text-slate-700">{row.category}</td>
-                          <td className="px-4 py-2.5 text-right text-slate-600">{row.marks ?? "—"}</td>
+                        <tr key={row.id} className="odd:bg-white even:bg-stone-50">
+                          <td className="px-4 py-2.5 font-medium text-ink">{row.category}</td>
+                          <td className="px-4 py-2.5 text-right text-ink-muted">{row.marks ?? "—"}</td>
                         </tr>
                       ))}
                     </tbody>

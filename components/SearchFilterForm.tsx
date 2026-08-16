@@ -18,7 +18,7 @@ export async function SearchFilterForm({
 }: {
   locale: Locale;
   bodySlug?: string;
-  initial?: { qualification?: string; age?: string; conductedBy?: string; category?: string };
+  initial?: { q?: string; qualification?: string; age?: string; conductedBy?: string; category?: string };
 }) {
   const dict = getDictionary(locale);
 
@@ -31,16 +31,27 @@ export async function SearchFilterForm({
     <form
       method="GET"
       action={localizedPath(locale, "/search")}
-      className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-4"
+      className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 shadow-sm sm:grid-cols-4"
     >
       {bodySlug && <input type="hidden" name="conductedBy" value={bodySlug} />}
 
+      <label className="col-span-2 flex flex-col gap-1 sm:col-span-4">
+        <span className="text-xs font-medium text-ink-muted">{locale === "hi" ? "खोजें" : "Search by name"}</span>
+        <input
+          type="text"
+          name="q"
+          defaultValue={initial?.q ?? ""}
+          placeholder={dict.common.searchPlaceholder}
+          className="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
+        />
+      </label>
+
       <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-        <span className="text-xs font-medium text-slate-500">{dict.common.qualification}</span>
+        <span className="text-xs font-medium text-ink-muted">{dict.common.qualification}</span>
         <select
           name="qualification"
           defaultValue={initial?.qualification ?? ""}
-          className="rounded-lg border border-slate-300 px-2 py-2 text-sm focus:border-brand-500 focus:outline-none"
+          className="rounded-lg border border-stone-300 px-2 py-2 text-sm focus:border-primary focus:outline-none"
         >
           <option value="">{dict.common.all}</option>
           {qualifications.map((q) => (
@@ -52,7 +63,7 @@ export async function SearchFilterForm({
       </label>
 
       <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-        <span className="text-xs font-medium text-slate-500">{dict.common.age}</span>
+        <span className="text-xs font-medium text-ink-muted">{dict.common.age}</span>
         <input
           type="number"
           name="age"
@@ -60,17 +71,17 @@ export async function SearchFilterForm({
           max={65}
           defaultValue={initial?.age ?? ""}
           placeholder="e.g. 24"
-          className="rounded-lg border border-slate-300 px-2 py-2 text-sm focus:border-brand-500 focus:outline-none"
+          className="rounded-lg border border-stone-300 px-2 py-2 text-sm focus:border-primary focus:outline-none"
         />
       </label>
 
       {!bodySlug && (
         <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-          <span className="text-xs font-medium text-slate-500">{dict.common.conductedBy}</span>
+          <span className="text-xs font-medium text-ink-muted">{dict.common.conductedBy}</span>
           <select
             name="conductedBy"
             defaultValue={initial?.conductedBy ?? ""}
-            className="rounded-lg border border-slate-300 px-2 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="rounded-lg border border-stone-300 px-2 py-2 text-sm focus:border-primary focus:outline-none"
           >
             <option value="">{dict.common.all}</option>
             {(bodies as BodyRow[] | null)?.map((b) => (
@@ -83,11 +94,11 @@ export async function SearchFilterForm({
       )}
 
       <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-        <span className="text-xs font-medium text-slate-500">{dict.common.category}</span>
+        <span className="text-xs font-medium text-ink-muted">{dict.common.category}</span>
         <select
           name="category"
           defaultValue={initial?.category ?? ""}
-          className="rounded-lg border border-slate-300 px-2 py-2 text-sm focus:border-brand-500 focus:outline-none"
+          className="rounded-lg border border-stone-300 px-2 py-2 text-sm focus:border-primary focus:outline-none"
         >
           <option value="">{dict.common.all}</option>
           {(categories as CategoryRow[] | null)?.map((c) => (
@@ -100,7 +111,7 @@ export async function SearchFilterForm({
 
       <button
         type="submit"
-        className="col-span-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 sm:col-span-4"
+        className="col-span-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark sm:col-span-4"
       >
         {dict.nav.search}
       </button>

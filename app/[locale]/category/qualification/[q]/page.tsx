@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/site-config";
 import { siteConfig } from "@/lib/site-config";
-import { hreflangAlternates } from "@/lib/i18n/config";
+import { hreflangAlternates, localizedPath } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getCyclesByQualification } from "@/lib/data/queries";
 import { ExamCard } from "@/components/ExamCard";
+import { Breadcrumbs, breadcrumbJsonLd } from "@/components/Breadcrumbs";
 import type { QualificationCode } from "@/lib/supabase/types";
 
 const qualifications: Record<QualificationCode, { en: string; hi: string }> = {
@@ -47,12 +48,22 @@ export default async function QualificationCategoryPage({
   const label = qualifications[params.q][locale];
 
   const cycles = await getCyclesByQualification(params.q);
+  const breadcrumbItems = [{ label: dict.common.home, href: localizedPath(locale, "/") }, { label }];
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <h1 className="text-2xl font-bold text-slate-900">{label}</h1>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd(breadcrumbItems.filter((i): i is { label: string; href: string } => Boolean(i.href)))
+          ),
+        }}
+      />
+      <Breadcrumbs items={breadcrumbItems} />
+      <h1 className="text-2xl font-bold text-ink">{label}</h1>
       {cycles.length === 0 ? (
-        <p className="text-sm text-slate-500">{dict.common.noData}</p>
+        <p className="text-sm text-ink-muted">{dict.common.noData}</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cycles.map((c) => (

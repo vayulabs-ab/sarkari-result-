@@ -16,18 +16,18 @@ export function Header({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link href={localizedPath(locale, "/")} className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">
             {siteConfig.name.charAt(0)}
           </span>
-          <span className="text-lg font-bold text-slate-900">{siteConfig.name}</span>
+          <span className="text-lg font-bold text-ink">{siteConfig.name}</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="text-sm font-medium text-slate-600 hover:text-brand-700">
+            <Link key={item.href} href={item.href} className="text-sm font-medium text-ink-muted hover:text-primary-dark">
               {item.label}
             </Link>
           ))}
@@ -37,9 +37,9 @@ export function Header({ locale }: { locale: Locale }) {
           <LanguageSwitcher locale={locale} />
         </div>
       </div>
-      <nav className="flex items-center gap-4 overflow-x-auto border-t border-slate-100 px-4 py-2 md:hidden">
+      <nav className="flex items-center gap-4 overflow-x-auto border-t border-stone-100 px-4 py-2 md:hidden">
         {nav.map((item) => (
-          <Link key={item.href} href={item.href} className="whitespace-nowrap text-sm font-medium text-slate-600">
+          <Link key={item.href} href={item.href} className="whitespace-nowrap text-sm font-medium text-ink-muted">
             {item.label}
           </Link>
         ))}

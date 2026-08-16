@@ -43,11 +43,11 @@ export default async function ExamApplyPage({
 
       <div className="max-w-2xl space-y-4">
         {cycle.apply_note ? (
-          <p className="text-sm leading-relaxed text-slate-700">
+          <p className="text-sm leading-relaxed text-ink">
             {withFallback(locale, cycle.apply_note, null)}
           </p>
         ) : (
-          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
+          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink">
             <li>
               {locale === "hi"
                 ? `${bodyName} की आधिकारिक वेबसाइट पर जाएं और भर्ती/करियर सेक्शन में "${withFallback(
@@ -77,7 +77,7 @@ export default async function ExamApplyPage({
                 : "Pay the application fee and download/print the confirmation for your records."}
             </li>
             {deadline && (
-              <li className="font-semibold text-brand-700">
+              <li className="font-semibold text-primary-dark">
                 {locale === "hi" ? "अंतिम तिथि से पहले जमा करें: " : "Submit before the deadline: "}
                 {formatDate(deadline.date, locale, deadline.precision)}
               </li>
@@ -90,7 +90,7 @@ export default async function ExamApplyPage({
             href={cycle.apply_url}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="inline-block rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700"
+            className="inline-block rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white shadow-md transition hover:brightness-95"
           >
             {dict.common.applyNow} →
           </a>

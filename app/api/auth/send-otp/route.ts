@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { generateOtpCode, sendOtp, OTP_TTL_MINUTES, type ContactType } from "@/lib/auth/otp";
 
-const VALID_CONTACT_TYPES: ContactType[] = ["whatsapp", "sms", "telegram"];
+const VALID_CONTACT_TYPES: ContactType[] = ["whatsapp", "telegram"];
 
 export async function POST(request: NextRequest) {
   let body: { contact_type?: string; contact_value?: string };
