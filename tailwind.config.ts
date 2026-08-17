@@ -9,24 +9,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // MeraSafar design system (redesign pass) — use these everywhere,
-        // don't hand-pick colors per component.
+        // ExamSafar design system (calm teal/gold palette) — use these
+        // everywhere, don't hand-pick colors per component.
         primary: {
-          DEFAULT: "#4F46E5",
-          dark: "#3730A3",
+          DEFAULT: "#2A6F77",
+          dark: "#1F5257",
         },
         accent: {
-          // Reserved ONLY for countdowns, "apply now" CTAs, and urgency
-          // states. Do not use for anything else.
-          DEFAULT: "#F59E0B",
+          // Reserved ONLY for CTAs, countdowns, and urgency states. Do not
+          // use for anything else, or urgency signals lose meaning.
+          DEFAULT: "#D9A441",
+          // Darkest shade in the gold family — for text/icons placed on an
+          // `accent`-colored background (never plain black on a color chip).
+          dark: "#7A4E12",
         },
-        "accent-alt": {
-          // Reserved ONLY for "verified" / success states.
-          DEFAULT: "#84CC16",
+        success: {
+          // Reserved ONLY for verified/completed/done states.
+          DEFAULT: "#6B9E78",
         },
-        bg: "#FAFAF9",
+        bg: "#FAF9F6",
         ink: {
-          DEFAULT: "#1C1917",
+          DEFAULT: "#2D2A26",
           muted: "#78716C",
         },
       },

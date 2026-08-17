@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/site-config";
-import { siteConfig } from "@/lib/site-config";
+import { defaultOgImage, siteConfig } from "@/lib/site-config";
 import { hreflangAlternates, localizedPath } from "@/lib/i18n/config";
 import { getDictionary, withFallback } from "@/lib/i18n/dictionary";
 import { getAllBodySlugs, getBodyBySlug, getCyclesForBody, getKeyDatesForBodyMonth } from "@/lib/data/queries";
@@ -35,6 +35,8 @@ export async function generateMetadata({
     title,
     description,
     alternates: { languages: hreflangAlternates(`/body/${params.bodySlug}`) },
+    openGraph: { title, description, images: [defaultOgImage()] },
+    twitter: { title, description, card: "summary_large_image", images: [defaultOgImage().url] },
   };
 }
 

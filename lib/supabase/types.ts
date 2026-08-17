@@ -1,4 +1,5 @@
-// Hand-written types matching merasafar_supabase_schema.sql.
+// Hand-written types matching merasafar_supabase_schema.sql (schema/table names
+// are unchanged by the ExamSafar rebrand — this is a frontend-only rename).
 // Kept close to the SQL so drift is easy to spot; regenerate via the
 // Supabase CLI (`supabase gen types typescript`) once the project is live.
 
@@ -137,6 +138,7 @@ export interface ExamRow {
   faqs: FaqRow[];
   created_at: string;
   updated_at: string;
+  category?: CategoryRow | null;
 }
 
 export interface ExamCycleRow {

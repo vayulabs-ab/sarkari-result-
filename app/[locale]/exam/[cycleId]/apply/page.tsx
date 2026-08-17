@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/site-config";
 import { siteConfig } from "@/lib/site-config";
 import { hreflangAlternates } from "@/lib/i18n/config";
 import { getDictionary, withFallback } from "@/lib/i18n/dictionary";
-import { getExamCycleById, getKeyDatesForCycle } from "@/lib/data/queries";
+import { getExamCycleById, getKeyDatesForCycle, getLinksForCycle } from "@/lib/data/queries";
 import { formatDate } from "@/lib/utils";
 import { ExamTabBar } from "@/components/ExamTabBar";
 
@@ -33,9 +33,15 @@ export default async function ExamApplyPage({
   const cycle = await getExamCycleById(params.cycleId);
   if (!cycle) notFound();
 
-  const keyDates = await getKeyDatesForCycle(cycle.id);
+  const [keyDates, applyLinks] = await Promise.all([
+    getKeyDatesForCycle(cycle.id),
+    getLinksForCycle(cycle.id, ["apply"]),
+  ]);
   const deadline = keyDates.find((k) => k.is_deadline) ?? null;
   const bodyName = cycle.body ? withFallback(locale, cycle.body.name, cycle.body.name_hi) : "";
+  // The per-notice apply link is more specific/current than the cycle-level
+  // apply_url when both exist.
+  const applyUrl = applyLinks[0]?.url ?? cycle.apply_url;
 
   return (
     <div className="space-y-6">
@@ -85,9 +91,9 @@ export default async function ExamApplyPage({
           </ol>
         )}
 
-        {cycle.apply_url && (
+        {applyUrl && (
           <a
-            href={cycle.apply_url}
+            href={applyUrl}
             target="_blank"
             rel="noopener noreferrer nofollow"
             className="inline-block rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white shadow-md transition hover:brightness-95"

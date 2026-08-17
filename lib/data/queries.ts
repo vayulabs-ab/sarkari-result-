@@ -19,7 +19,7 @@ import type {
   VacancyHistoryRow,
 } from "@/lib/supabase/types";
 
-const cycleWithRelationsSelect = "*, exam:exams(*), body:bodies(*)";
+const cycleWithRelationsSelect = "*, exam:exams(*, category:categories(*)), body:bodies(*)";
 
 // ---------------------------------------------------------------------------
 // Home page
@@ -136,9 +136,9 @@ export async function getAllBodySlugs(): Promise<string[]> {
 export async function getCyclesForBody(bodySlug: string): Promise<CycleWithApplicationState[]> {
   const { data, error } = await supabase
     .from("cycle_application_state")
-    .select(`*, exam:exams(*), body:bodies(*)`)
+    .select(`*, exam:exams(*, category:categories(*)), body:bodies(*)`)
     .eq("body_slug", bodySlug)
-    .order("application_end", { ascending: true });
+    .order("application_start", { ascending: false, nullsFirst: false });
 
   if (error || !data) return [];
   return data as unknown as CycleWithApplicationState[];
@@ -334,7 +334,8 @@ export async function searchExamCycles(
 ): Promise<{ active: CycleWithApplicationState[]; upcoming: CycleWithApplicationState[] }> {
   let query = supabase
     .from("cycle_application_state")
-    .select(`*, exam:exams!inner(*), body:bodies(*)`);
+    .select(`*, exam:exams!inner(*, category:categories(*)), body:bodies(*)`)
+    .order("application_start", { ascending: false, nullsFirst: false });
 
   if (filters.q?.trim()) {
     query = query.ilike("title", `%${filters.q.trim()}%`);
@@ -423,9 +424,9 @@ export async function getCyclesByQualification(
 ): Promise<CycleWithApplicationState[]> {
   const { data, error } = await supabase
     .from("cycle_application_state")
-    .select(`*, exam:exams!inner(*), body:bodies(*)`)
+    .select(`*, exam:exams!inner(*, category:categories(*)), body:bodies(*)`)
     .eq("exam.qualification_code", qualification)
-    .order("application_end", { ascending: true });
+    .order("application_start", { ascending: false, nullsFirst: false });
   if (error || !data) return [];
   return data as unknown as CycleWithApplicationState[];
 }
@@ -433,9 +434,9 @@ export async function getCyclesByQualification(
 export async function getCyclesByCategory(categorySlug: string): Promise<CycleWithApplicationState[]> {
   const { data, error } = await supabase
     .from("cycle_application_state")
-    .select(`*, exam:exams!inner(*), body:bodies(*)`)
+    .select(`*, exam:exams!inner(*, category:categories(*)), body:bodies(*)`)
     .eq("exam.category_slug", categorySlug)
-    .order("application_end", { ascending: true });
+    .order("application_start", { ascending: false, nullsFirst: false });
   if (error || !data) return [];
   return data as unknown as CycleWithApplicationState[];
 }
@@ -443,9 +444,9 @@ export async function getCyclesByCategory(categorySlug: string): Promise<CycleWi
 export async function getCyclesByState(stateSlug: string): Promise<CycleWithApplicationState[]> {
   const { data, error } = await supabase
     .from("cycle_application_state")
-    .select(`*, exam:exams(*), body:bodies!inner(*)`)
+    .select(`*, exam:exams(*, category:categories(*)), body:bodies!inner(*)`)
     .eq("body.state_slug", stateSlug)
-    .order("application_end", { ascending: true });
+    .order("application_start", { ascending: false, nullsFirst: false });
   if (error || !data) return [];
   return data as unknown as CycleWithApplicationState[];
 }

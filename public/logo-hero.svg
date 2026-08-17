@@ -1,0 +1,23 @@
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<title>ExamSafar logo mark, hero version</title>
+<rect x="0" y="0" width="400" height="400" rx="88" fill="#2A6F77"/>
+<circle cx="90" cy="70" r="3" fill="#FFFFFF" opacity="0.5"/>
+<circle cx="150" cy="45" r="2.5" fill="#FFFFFF" opacity="0.4"/>
+<circle cx="220" cy="60" r="2" fill="#FFFFFF" opacity="0.5"/>
+<circle cx="40" cy="100" r="2" fill="#FFFFFF" opacity="0.35"/>
+<path d="M0,400 L0,280 L90,160 L150,240 L210,130 L280,220 L330,170 L400,280 L400,400 Z" fill="#255F66"/>
+<path d="M0,400 L0,320 L60,240 L120,300 L190,200 L260,280 L330,220 L400,320 L400,400 Z" fill="#1F5257"/>
+<path d="M60,310 C90,240 150,280 180,220 C210,160 270,180 320,100" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/>
+<circle cx="60" cy="310" r="10" fill="#FFFFFF"/>
+<g transform="translate(105,242) rotate(-18)">
+<path d="M-13,-16 L6,-16 L13,-9 L13,16 L-13,16 Z" fill="#D9A441" stroke="#2A6F77" stroke-width="2"/>
+<path d="M6,-16 L6,-9 L13,-9 Z" fill="#2A6F77"/>
+</g>
+<g transform="translate(205,187) rotate(38)">
+<path d="M-4,-20 L4,-20 L4,10 L0,20 L-4,10 Z" fill="#D9A441" stroke="#2A6F77" stroke-width="1.5"/>
+<path d="M-4,-20 L4,-20 L4,-14 L-4,-14 Z" fill="#2A6F77"/>
+</g>
+<circle cx="320" cy="100" r="40" fill="#D9A441" opacity="0.25"/>
+<circle cx="320" cy="100" r="34" fill="#D9A441" stroke="#FFFFFF" stroke-width="4"/>
+<path d="M304,100 L315,112 L338,85" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

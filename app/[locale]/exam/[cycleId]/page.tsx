@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/site-config";
-import { siteConfig } from "@/lib/site-config";
-import { hreflangAlternates, localizedPath } from "@/lib/i18n/config";
+import { defaultOgImage, siteConfig } from "@/lib/site-config";
+import { hreflangAlternates } from "@/lib/i18n/config";
 import { getDictionary, withFallback } from "@/lib/i18n/dictionary";
 import {
   getExamCycleById,
   getKeyDatesForCycle,
+  getLinksForCycle,
   getPreviousCycleCutoffs,
   getCutoffsForCycle,
   getSimilarCycles,
@@ -14,8 +15,7 @@ import {
   getVacancyHistory,
   getVisibleUpdatesForCycle,
 } from "@/lib/data/queries";
-import { examTabPath } from "@/lib/tabs";
-import { countdownLabel, daysUntil, isRecent, resolveShortLabel, timeAgo } from "@/lib/utils";
+import { countdownLabel, daysUntil } from "@/lib/utils";
 import { ExamTabBar } from "@/components/ExamTabBar";
 import { TimelineStepper } from "@/components/TimelineStepper";
 import { KeyDatesTable } from "@/components/KeyDatesTable";
@@ -24,9 +24,9 @@ import { VacancyTrendChart } from "@/components/VacancyTrendChart";
 import { CutoffComparisonChart } from "@/components/CutoffComparisonChart";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { SimilarExams } from "@/components/SimilarExams";
-import { ExamBadge } from "@/components/ExamBadge";
+import { UpdateCard } from "@/components/UpdateCard";
+import { OfficialLinks } from "@/components/OfficialLinks";
 import { AdSlot } from "@/components/AdSlot";
-import Link from "next/link";
 
 const CTA_STATUSES = new Set(["application_open", "closing_soon"]);
 
@@ -38,10 +38,14 @@ export async function generateMetadata({
   const cycle = await getExamCycleById(params.cycleId);
   if (!cycle) return {};
   const title = withFallback(params.locale, cycle.title, cycle.title_hi);
+  const description = cycle.summary ? withFallback(params.locale, cycle.summary, cycle.summary_hi) : title;
+  const pageTitle = `${title} — ${siteConfig.name}`;
   return {
-    title: `${title} — ${siteConfig.name}`,
-    description: cycle.summary ? withFallback(params.locale, cycle.summary, cycle.summary_hi) : title,
+    title: pageTitle,
+    description,
     alternates: { languages: hreflangAlternates(`/exam/${params.cycleId}`) },
+    openGraph: { title: pageTitle, description, type: "article", images: [defaultOgImage()] },
+    twitter: { title: pageTitle, description, card: "summary_large_image", images: [defaultOgImage().url] },
   };
 }
 
@@ -56,7 +60,7 @@ export default async function ExamOverviewPage({
   const cycle = await getExamCycleById(params.cycleId);
   if (!cycle) notFound();
 
-  const [stages, keyDates, updates, cutoffs, vacancyHistory, similar, previousCutoffs] = await Promise.all([
+  const [stages, keyDates, updates, cutoffs, vacancyHistory, similar, previousCutoffs, links] = await Promise.all([
     getStagesForCycle(cycle.id),
     getKeyDatesForCycle(cycle.id),
     getVisibleUpdatesForCycle(cycle.id),
@@ -64,6 +68,7 @@ export default async function ExamOverviewPage({
     cycle.exam_slug ? getVacancyHistory(cycle.exam_slug) : Promise.resolve([]),
     getSimilarCycles(cycle.id, cycle.exam?.category_slug, cycle.body_slug, 4),
     cycle.exam_slug ? getPreviousCycleCutoffs(cycle.exam_slug, cycle.id) : Promise.resolve(null),
+    getLinksForCycle(cycle.id),
   ]);
 
   const lowestFee = cycle.exam?.fees?.length
@@ -152,8 +157,6 @@ export default async function ExamOverviewPage({
         </div>
       )}
 
-      <AdSlot slot="exam-in-content" minHeight={100} />
-
       {cycle.posts && (
         <div>
           <h2 className="mb-1 text-sm font-bold text-ink">{locale === "hi" ? "पद" : "Posts"}</h2>
@@ -173,11 +176,18 @@ export default async function ExamOverviewPage({
         <KeyDatesTable keyDates={keyDates} locale={locale} />
       </div>
 
+      {/* Official Links — right after key dates, before the updates feed */}
+      <OfficialLinks links={links} locale={locale} />
+
       {/* 6/7. Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <VacancyTrendChart history={vacancyHistory} currentYear={currentYear} locale={locale} />
         <CutoffComparisonChart current={cutoffs} previous={previousCutoffs} locale={locale} />
       </div>
+
+      {/* In-content ad: after Key Dates, before the Updates feed — a clean
+          content break, never inside the tab bar/table/chart/stepper. */}
+      <AdSlot slot="exam-in-content" minHeight={100} />
 
       {/* 8. Updates feed, scoped to this cycle */}
       <div>
@@ -185,24 +195,10 @@ export default async function ExamOverviewPage({
         {updates.length === 0 ? (
           <p className="text-sm text-ink-muted">{dict.common.noData}</p>
         ) : (
-          <ul className="divide-y divide-stone-100 rounded-2xl bg-white shadow-sm">
+          <ul className="space-y-4 divide-y divide-stone-100 rounded-2xl bg-white p-4 shadow-sm">
             {updates.map((u) => (
-              <li key={u.id} className="flex items-start gap-2.5 p-4">
-                <ExamBadge body={cycle.body} size="sm" className="mt-0.5" />
-                <Link
-                  href={localizedPath(locale, examTabPath(cycle.id, u.tab_link))}
-                  className="min-w-0 flex-1 group"
-                >
-                  <p className="text-sm font-medium text-ink group-hover:text-primary-dark">
-                    {resolveShortLabel(u, locale)}
-                    {isRecent(u.published_at) && (
-                      <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary-dark">
-                        🆕 {locale === "hi" ? "नया" : "New"}
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink-muted">{timeAgo(u.published_at, locale)}</p>
-                </Link>
+              <li key={u.id} className="pt-4 first:pt-0">
+                <UpdateCard update={u} locale={locale} />
               </li>
             ))}
           </ul>

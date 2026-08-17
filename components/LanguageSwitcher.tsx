@@ -23,7 +23,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
   return (
     <Link
       href={href}
-      className="rounded-md border border-stone-200 px-2.5 py-1 text-xs font-semibold text-ink-muted hover:border-primary/40 hover:text-primary-dark"
+      className="rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-accent-dark transition hover:brightness-95"
       hrefLang={target}
     >
       {target === "hi" ? "हिंदी" : "English"}

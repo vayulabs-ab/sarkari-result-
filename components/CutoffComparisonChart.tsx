@@ -54,13 +54,13 @@ export function CutoffComparisonChart({
             <XAxis dataKey="category" tick={{ fontSize: 12, fill: "#78716C" }} axisLine={{ stroke: "#E7E5E4" }} tickLine={false} />
             <YAxis tick={{ fontSize: 12, fill: "#78716C" }} axisLine={false} tickLine={false} width={40} />
             <Tooltip
-              cursor={{ fill: "rgba(79,70,229,0.06)" }}
+              cursor={{ fill: "rgba(42,111,119,0.06)" }}
               contentStyle={{ borderRadius: 12, border: "1px solid #E7E5E4", fontSize: 13 }}
             />
             {previous && <Legend wrapperStyle={{ fontSize: 12 }} />}
-            <Bar dataKey="thisYear" name={thisYearLabel} fill="#4F46E5" radius={[6, 6, 0, 0]} maxBarSize={36} />
+            <Bar dataKey="thisYear" name={thisYearLabel} fill="#2A6F77" radius={[6, 6, 0, 0]} maxBarSize={36} />
             {previous && (
-              <Bar dataKey="lastYear" name={lastYearLabel} fill="#C7D2FE" radius={[6, 6, 0, 0]} maxBarSize={36} />
+              <Bar dataKey="lastYear" name={lastYearLabel} fill="#BFDADD" radius={[6, 6, 0, 0]} maxBarSize={36} />
             )}
           </BarChart>
         </ResponsiveContainer>

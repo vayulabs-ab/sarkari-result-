@@ -26,13 +26,13 @@ export function VacancyTrendChart({
             <XAxis dataKey="year" tick={{ fontSize: 12, fill: "#78716C" }} axisLine={{ stroke: "#E7E5E4" }} tickLine={false} />
             <YAxis tick={{ fontSize: 12, fill: "#78716C" }} axisLine={false} tickLine={false} width={40} />
             <Tooltip
-              cursor={{ fill: "rgba(79,70,229,0.06)" }}
+              cursor={{ fill: "rgba(42,111,119,0.06)" }}
               contentStyle={{ borderRadius: 12, border: "1px solid #E7E5E4", fontSize: 13 }}
               formatter={(value) => [value ?? "", locale === "hi" ? "सीटें" : "Seats"]}
             />
             <Bar dataKey="seats" radius={[6, 6, 0, 0]} maxBarSize={48}>
               {data.map((entry) => (
-                <Cell key={entry.year} fill={entry.year === currentYear ? "#4F46E5" : "#C7D2FE"} />
+                <Cell key={entry.year} fill={entry.year === currentYear ? "#2A6F77" : "#BFDADD"} />
               ))}
             </Bar>
           </BarChart>

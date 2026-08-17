@@ -16,10 +16,13 @@ export function AdSlot({
   slot,
   className,
   minHeight = 100,
+  sponsored = false,
 }: {
   slot: string;
   className?: string;
   minHeight?: number;
+  /** Adds the "Sponsored" label required on in-feed native placements. */
+  sponsored?: boolean;
 }) {
   const insRef = useRef<HTMLModElement>(null);
 
@@ -33,26 +36,31 @@ export function AdSlot({
     }
   }, []);
 
+  const label = sponsored ? (
+    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-ink-muted">Sponsored</p>
+  ) : null;
+
   if (!ADSENSE_CLIENT_ID) {
     return (
-      <div
-        className={className}
-        style={{ minHeight }}
-        aria-hidden
-        data-adslot={slot}
-      />
+      <div className={className}>
+        {label}
+        <div style={{ minHeight }} aria-hidden data-adslot={slot} />
+      </div>
     );
   }
 
   return (
-    <ins
-      ref={insRef}
-      className={`adsbygoogle block ${className ?? ""}`}
-      style={{ display: "block", minHeight }}
-      data-ad-client={ADSENSE_CLIENT_ID}
-      data-ad-slot={slot}
-      data-ad-format="auto"
-      data-full-width-responsive="true"
-    />
+    <div className={className}>
+      {label}
+      <ins
+        ref={insRef}
+        className="adsbygoogle block"
+        style={{ display: "block", minHeight }}
+        data-ad-client={ADSENSE_CLIENT_ID}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </div>
   );
 }

@@ -83,8 +83,8 @@ export function AuthModal({ open, onClose, locale, cycleId, onFollowed }: AuthMo
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+      <div className="w-full max-w-sm rounded-2xl bg-bg p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-ink">
             {locale === "hi" ? "साइन इन करें" : "Sign in"}

@@ -24,7 +24,7 @@ export function ExamBadge({
   className?: string;
 }) {
   const { box, ring } = sizes[size];
-  const color = body?.color || "#4F46E5";
+  const color = body?.color || "#2A6F77";
   const initials = (body?.short_name || "?").slice(0, 2).toUpperCase();
 
   return (

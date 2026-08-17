@@ -4,6 +4,7 @@ import { localizedPath } from "@/lib/i18n/config";
 import { getDictionary, withFallback } from "@/lib/i18n/dictionary";
 import { ageRangeLabel, countdownLabel, isClosingSoon, statusColor, statusLabel } from "@/lib/utils";
 import { ExamBadge } from "@/components/ExamBadge";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import type { BodyRow, ExamCycleRow, ExamRow } from "@/lib/supabase/types";
 
 export function ExamCard({
@@ -40,6 +41,12 @@ export function ExamCard({
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
         {body && <span>{withFallback(locale, body.short_name, body.short_name)}</span>}
+        {exam?.category && (
+          <span className="inline-flex items-center gap-1">
+            <CategoryIcon icon={exam.category.icon} size={13} className="text-ink-muted" />
+            {withFallback(locale, exam.category.name, exam.category.name_hi)}
+          </span>
+        )}
         {exam && <span>· {exam.qualification_code}</span>}
         {(cycle.age_min != null || cycle.age_max != null) && (
           <span>· {ageRangeLabel(cycle.age_min, cycle.age_max, locale)}</span>

@@ -15,7 +15,7 @@ export function Footer({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <footer className="border-t border-stone-200 bg-stone-50">
+    <footer className="border-t border-stone-200 bg-stone-50 pb-20 md:pb-0">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-xs text-ink-muted">

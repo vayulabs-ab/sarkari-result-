@@ -50,7 +50,7 @@ async function sendViaWhatsApp(to: string, code: string): Promise<void> {
       messaging_product: "whatsapp",
       to,
       type: "text",
-      text: { body: `Your MeraSafar verification code is ${code}. It expires in ${OTP_TTL_MINUTES} minutes.` },
+      text: { body: `Your ExamSafar verification code is ${code}. It expires in ${OTP_TTL_MINUTES} minutes.` },
     }),
   });
 }
@@ -66,7 +66,7 @@ async function sendViaTelegram(chatId: string, code: string): Promise<void> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chat_id: chatId,
-      text: `Your MeraSafar verification code is ${code}. It expires in ${OTP_TTL_MINUTES} minutes.`,
+      text: `Your ExamSafar verification code is ${code}. It expires in ${OTP_TTL_MINUTES} minutes.`,
     }),
   });
 }

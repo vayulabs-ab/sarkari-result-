@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/site-config";
-import { siteConfig } from "@/lib/site-config";
+import { defaultOgImage, siteConfig } from "@/lib/site-config";
 import { hreflangAlternates, localizedPath } from "@/lib/i18n/config";
-import { getBodiesByLevel, getClosingSoonCycles, getTopExamCycles, getUpdatesFeed } from "@/lib/data/queries";
-import { AboutBlurbShort, AboutBlurbLong } from "@/components/AboutBlurb";
+import {
+  getAllCategories,
+  getBodiesByLevel,
+  getClosingSoonCycles,
+  getTopExamCycles,
+  getUpdatesFeed,
+} from "@/lib/data/queries";
+import { Hero } from "@/components/Hero";
+import { AboutBlurbLong } from "@/components/AboutBlurb";
 import { SearchFilterForm } from "@/components/SearchFilterForm";
 import { UpdatesFeed3Column } from "@/components/UpdatesFeed3Column";
 import { PopularGrid } from "@/components/PopularGrid";
 import { BodyIconGrid } from "@/components/BodyIconGrid";
+import { CategoryGrid } from "@/components/CategoryGrid";
 import { ClosingSoonStrip } from "@/components/ClosingSoonStrip";
 import { AdSlot } from "@/components/AdSlot";
 
@@ -22,31 +30,28 @@ export async function generateMetadata({ params }: { params: { locale: Locale } 
     title,
     description,
     alternates: { languages: hreflangAlternates("/") },
-    openGraph: { title, description },
-    twitter: { title, description },
+    openGraph: { title, description, images: [defaultOgImage()] },
+    twitter: { title, description, card: "summary_large_image", images: [defaultOgImage().url] },
   };
 }
 
 export default async function HomePage({ params }: { params: { locale: Locale } }) {
   const locale = params.locale;
 
-  const [updates, topCycles, centralBodies, stateBodies, closingSoon] = await Promise.all([
+  const [updates, topCycles, centralBodies, stateBodies, closingSoon, categories] = await Promise.all([
     getUpdatesFeed(15),
-    getTopExamCycles(12),
+    getTopExamCycles(6),
     getBodiesByLevel("central", 8),
     getBodiesByLevel("state", 8),
     getClosingSoonCycles(6),
+    getAllCategories(),
   ]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
-      <section className="space-y-4">
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">
-          {locale === "hi" ? `${siteConfig.name} में आपका स्वागत है` : `Welcome to ${siteConfig.name}`}
-        </h1>
-        <AboutBlurbShort locale={locale} />
-        <SearchFilterForm locale={locale} />
-      </section>
+      <Hero locale={locale} />
+
+      <SearchFilterForm locale={locale} />
 
       <section>
         <h2 className="mb-4 text-lg font-bold text-ink">
@@ -68,7 +73,15 @@ export default async function HomePage({ params }: { params: { locale: Locale } 
         <h2 className="mb-4 text-lg font-bold text-ink">
           {locale === "hi" ? "नवीनतम अपडेट" : "Latest Updates"}
         </h2>
-        <UpdatesFeed3Column updates={updates} locale={locale} showInFeedAdAfter={8} adSlot="home-infeed" />
+        <UpdatesFeed3Column updates={updates} locale={locale} showInFeedAdAfter={4} adSlot="home-infeed" />
+      </section>
+
+      <section>
+        <CategoryGrid
+          title={locale === "hi" ? "श्रेणी अनुसार खोजें" : "Browse by Category"}
+          categories={categories}
+          locale={locale}
+        />
       </section>
 
       <section className="space-y-8">

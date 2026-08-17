@@ -2,7 +2,7 @@ import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import type { ContactType } from "@/lib/supabase/types";
 
-const SESSION_COOKIE_NAME = "merasafar_session";
+const SESSION_COOKIE_NAME = "examsafar_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 90; // 90 days
 
 function getSecretKey(): Uint8Array {

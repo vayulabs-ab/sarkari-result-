@@ -6,7 +6,7 @@ import { FollowButton } from "@/components/FollowButton";
 
 export function ExamAlertPopup({ cycleId, cycleTitle, locale }: { cycleId: string; cycleTitle: string; locale: Locale }) {
   const [visible, setVisible] = useState(false);
-  const storageKey = `merasafar_alert_dismissed_${cycleId}`;
+  const storageKey = `examsafar_alert_dismissed_${cycleId}`;
 
   useEffect(() => {
     if (sessionStorage.getItem(storageKey)) return;
@@ -22,25 +22,30 @@ export function ExamAlertPopup({ cycleId, cycleTitle, locale }: { cycleId: strin
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl border border-stone-200 bg-white p-4 shadow-lg sm:bottom-6 sm:left-auto sm:right-6 sm:translate-x-0">
-      <button
-        type="button"
-        onClick={dismiss}
-        className="absolute right-2 top-2 rounded-full p-1 text-ink-muted hover:bg-stone-100"
-        aria-label="Dismiss"
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4" onClick={dismiss}>
+      <div
+        className="relative w-full max-w-sm rounded-2xl bg-bg p-6 text-center shadow-xl"
+        onClick={(e) => e.stopPropagation()}
       >
-        ✕
-      </button>
-      <p className="pr-4 text-sm font-semibold text-ink">
-        {locale === "hi" ? "इस परीक्षा को फॉलो करें" : "Never miss an update"}
-      </p>
-      <p className="mt-1 text-xs text-ink-muted">
-        {locale === "hi"
-          ? `${cycleTitle} के लिए तुरंत अलर्ट पाएं — नई तारीखें, प्रवेश पत्र और परिणाम।`
-          : `Get instant alerts for ${cycleTitle} — new dates, admit cards, and results.`}
-      </p>
-      <div className="mt-3">
-        <FollowButton cycleId={cycleId} locale={locale} className="w-full justify-center" />
+        <button
+          type="button"
+          onClick={dismiss}
+          className="absolute right-3 top-3 rounded-full p-1 text-ink-muted hover:bg-stone-100"
+          aria-label="Dismiss"
+        >
+          ✕
+        </button>
+        <p className="text-base font-semibold text-ink">
+          {locale === "hi" ? "इस परीक्षा को फॉलो करें" : "Never miss an update"}
+        </p>
+        <p className="mt-2 text-sm text-ink-muted">
+          {locale === "hi"
+            ? `${cycleTitle} के लिए तुरंत अलर्ट पाएं — नई तारीखें, प्रवेश पत्र और परिणाम।`
+            : `Get instant alerts for ${cycleTitle} — new dates, admit cards, and results.`}
+        </p>
+        <div className="mt-4">
+          <FollowButton cycleId={cycleId} locale={locale} className="w-full justify-center" />
+        </div>
       </div>
     </div>
   );

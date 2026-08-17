@@ -15,7 +15,7 @@ export function hexToRgba(hex: string, alpha: number): string {
       .join("");
   }
   const int = parseInt(clean, 16);
-  if (Number.isNaN(int) || clean.length !== 6) return `rgba(79, 70, 229, ${alpha})`; // primary fallback
+  if (Number.isNaN(int) || clean.length !== 6) return `rgba(42, 111, 119, ${alpha})`; // primary fallback
   const r = (int >> 16) & 255;
   const g = (int >> 8) & 255;
   const b = int & 255;
@@ -170,6 +170,24 @@ export function resolveShortLabel(
 ): string {
   if (update.short_label) return update.short_label;
   const entry = updateKindLabels[update.kind];
+  return locale === "hi" ? entry.hi : entry.en;
+}
+
+const prefixTagLabels: Partial<Record<UpdateKind, { en: string; hi: string }>> = {
+  result: { en: "Result", hi: "परिणाम" },
+  answer_key: { en: "Answer Key", hi: "उत्तर कुंजी" },
+  admit_card: { en: "Admit Card", hi: "प्रवेश पत्र" },
+  city_intimation: { en: "City", hi: "शहर" },
+};
+
+/**
+ * Small colored label shown before the main heading on an update card —
+ * only for result/answer_key/admit_card/city_intimation kinds. Every other
+ * kind (notification, date_change, info) gets no prefix tag at all.
+ */
+export function resolvePrefixTag(kind: UpdateKind, locale: Locale): string | null {
+  const entry = prefixTagLabels[kind];
+  if (!entry) return null;
   return locale === "hi" ? entry.hi : entry.en;
 }
 

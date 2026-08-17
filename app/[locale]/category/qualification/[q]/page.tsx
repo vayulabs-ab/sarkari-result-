@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/lib/site-config";
-import { siteConfig } from "@/lib/site-config";
+import { defaultOgImage, siteConfig } from "@/lib/site-config";
 import { hreflangAlternates, localizedPath } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getCyclesByQualification } from "@/lib/data/queries";
 import { ExamCard } from "@/components/ExamCard";
 import { Breadcrumbs, breadcrumbJsonLd } from "@/components/Breadcrumbs";
+import { getQualificationCopy } from "@/lib/copy/listingCopy";
 import type { QualificationCode } from "@/lib/supabase/types";
 
 const qualifications: Record<QualificationCode, { en: string; hi: string }> = {
@@ -31,9 +32,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   if (!isQualification(params.q)) return {};
   const label = qualifications[params.q][params.locale];
+  const description = getQualificationCopy(params.q, params.locale);
   return {
     title: `${label} ${params.locale === "hi" ? "सरकारी नौकरियां" : "Government Jobs"} — ${siteConfig.name}`,
+    description,
     alternates: { languages: hreflangAlternates(`/category/qualification/${params.q}`) },
+    openGraph: { description, images: [defaultOgImage()] },
   };
 }
 
@@ -62,6 +66,7 @@ export default async function QualificationCategoryPage({
       />
       <Breadcrumbs items={breadcrumbItems} />
       <h1 className="text-2xl font-bold text-ink">{label}</h1>
+      <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">{getQualificationCopy(params.q, locale)}</p>
       {cycles.length === 0 ? (
         <p className="text-sm text-ink-muted">{dict.common.noData}</p>
       ) : (
