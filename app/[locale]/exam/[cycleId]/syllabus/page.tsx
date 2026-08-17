@@ -32,7 +32,10 @@ export default async function ExamSyllabusPage({
   const cycle = await getExamCycleById(params.cycleId);
   if (!cycle) notFound();
 
-  const syllabus = cycle.exam?.syllabus ?? [];
+  // exams.syllabus is a nullable jsonb column filled in by the enrichment
+  // pipeline — guard against anything but a real array, not just null/undefined.
+  const rawSyllabus = cycle.exam?.syllabus;
+  const syllabus = Array.isArray(rawSyllabus) ? rawSyllabus : [];
 
   return (
     <div className="space-y-6">
@@ -45,7 +48,8 @@ export default async function ExamSyllabusPage({
           {syllabus.map((subject, i) => {
             const subjectName =
               locale === "hi" && subject.subject_hi ? subject.subject_hi : subject.subject;
-            const topics = locale === "hi" && subject.topics_hi ? subject.topics_hi : subject.topics;
+            const rawTopics = locale === "hi" && subject.topics_hi ? subject.topics_hi : subject.topics;
+            const topics = Array.isArray(rawTopics) ? rawTopics : [];
             return (
               <div key={i} className="rounded-xl border border-stone-200 bg-white p-4">
                 <h2 className="mb-2 text-sm font-bold text-ink">{subjectName}</h2>

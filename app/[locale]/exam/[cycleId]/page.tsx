@@ -71,15 +71,19 @@ export default async function ExamOverviewPage({
     getLinksForCycle(cycle.id),
   ]);
 
-  const lowestFee = cycle.exam?.fees?.length
-    ? cycle.exam.fees.reduce((min, f) => (f.amount < min.amount ? f : min))
-    : null;
+  // exams.pattern/fees/faqs/syllabus are nullable jsonb columns filled in by
+  // the enrichment pipeline — most exams haven't been processed yet, so
+  // guard against anything but a real array, not just null/undefined.
+  const rawFees = cycle.exam?.fees;
+  const fees = Array.isArray(rawFees) ? rawFees : [];
+  const lowestFee = fees.length > 0 ? fees.reduce((min, f) => (f.amount < min.amount ? f : min)) : null;
   const daysLeft = daysUntil(cycle.application_end);
   const currentYear = cycle.application_start ? new Date(cycle.application_start).getFullYear() : null;
   const showCta = CTA_STATUSES.has(cycle.status);
   const countdown = countdownLabel(cycle.application_end, locale);
 
-  const faqs = cycle.exam?.faqs ?? [];
+  const rawFaqs = cycle.exam?.faqs;
+  const faqs = Array.isArray(rawFaqs) ? rawFaqs : [];
   const faqJsonLd =
     faqs.length > 0
       ? {
@@ -124,7 +128,7 @@ export default async function ExamOverviewPage({
           label={locale === "hi" ? "आवेदन शुल्क" : "Application Fee"}
           value={lowestFee ? `₹${lowestFee.amount}` : "—"}
           sub={
-            cycle.exam && cycle.exam.fees.length > 1
+            fees.length > 1
               ? locale === "hi"
                 ? "सभी देखें"
                 : "view all"

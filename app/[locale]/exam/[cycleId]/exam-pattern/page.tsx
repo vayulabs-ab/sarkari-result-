@@ -32,8 +32,17 @@ export default async function ExamPatternPage({
   const cycle = await getExamCycleById(params.cycleId);
   if (!cycle) notFound();
 
-  const pattern = cycle.exam?.pattern ?? [];
-  const fees = cycle.exam?.fees ?? [];
+  // exams.pattern/fees/faqs are nullable jsonb columns filled in by the
+  // enrichment pipeline — most exams haven't been processed yet, so these
+  // come back null (or occasionally a non-array placeholder) far more often
+  // than they come back populated. Array.isArray guards against calling
+  // .map() on anything but a real array, not just null/undefined.
+  const rawPattern = cycle.exam?.pattern;
+  const pattern = Array.isArray(rawPattern) ? rawPattern : [];
+  const rawFees = cycle.exam?.fees;
+  const fees = Array.isArray(rawFees) ? rawFees : [];
+  const rawFaqs = cycle.exam?.faqs;
+  const faqs = Array.isArray(rawFaqs) ? rawFaqs : [];
 
   return (
     <div className="space-y-8">
@@ -59,7 +68,7 @@ export default async function ExamPatternPage({
                   </div>
                 </div>
 
-                {stage.sections && stage.sections.length > 0 && (
+                {Array.isArray(stage.sections) && stage.sections.length > 0 && (
                   <div className="overflow-hidden rounded-lg border border-stone-100">
                     <table className="w-full text-sm">
                       <thead className="bg-stone-50 text-xs uppercase text-ink-muted">
@@ -110,11 +119,11 @@ export default async function ExamPatternPage({
         </div>
       )}
 
-      {cycle.exam?.faqs && cycle.exam.faqs.length > 0 && (
+      {faqs.length > 0 && (
         <div>
           <h2 className="mb-3 text-sm font-bold text-ink">FAQs</h2>
           <div className="space-y-3">
-            {cycle.exam.faqs.map((faq, i) => {
+            {faqs.map((faq, i) => {
               const q = locale === "hi" && faq.q_hi ? faq.q_hi : faq.q;
               const a = locale === "hi" && faq.a_hi ? faq.a_hi : faq.a;
               return (
